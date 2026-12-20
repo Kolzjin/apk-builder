@@ -1,0 +1,9 @@
+{
+  "name": "APK Builder",
+  "short_name": "APK Builder",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090c0f",
+  "theme_color": "#090c0f",
+  "icons": []
+}
