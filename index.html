@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070a0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>APK Builder v1.2.0</title>
+  <title>APK Builder v1.4.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -39,9 +39,10 @@
     }
     .shell { max-width: 980px; margin: 0 auto; padding: 20px 16px 84px; }
 
-    /* Header */
+    /* Title Card */
     .hdr {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      position: relative;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
       padding: 16px 18px; border-radius: 18px;
       background: linear-gradient(180deg, rgba(22, 31, 44, 0.92), rgba(12, 17, 24, 0.92));
       border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,0.45);
@@ -60,8 +61,30 @@
       padding: 2px 8px; border-radius: 999px;
     }
     .hdr-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-    .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+    .cog-btn {
+      appearance: none; border: 1px solid var(--line); border-radius: 12px;
+      width: 42px; height: 42px; display: grid; place-items: center;
+      background: var(--card-hi); color: var(--muted); cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, transform 0.2s;
+    }
+    .cog-btn:hover, .cog-btn[aria-expanded="true"] {
+      color: var(--sky); border-color: var(--line-hi);
+    }
+    .cog-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
+    .cog-btn svg { width: 20px; height: 20px; transition: transform 0.25s ease; }
+
+    /* Settings Drawer */
+    .settings-drawer {
+      display: none;
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .settings-drawer.open { display: block; }
+    .settings-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
     .status-chip {
       display: inline-flex; align-items: center; gap: 7px;
       font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
@@ -103,16 +126,20 @@
     }
     .field input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
 
-    /* Dropzone */
+    /* Dropzone with Upload Icon */
     .drop {
       position: relative; border: 1.5px dashed rgba(148, 163, 184, 0.28); border-radius: 15px;
-      padding: 26px 18px; text-align: center; cursor: pointer;
+      padding: 28px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer;
       background: linear-gradient(180deg, rgba(10, 15, 22, 0.7), rgba(7, 10, 14, 0.9));
       transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
     .drop:hover, .drop.drag { border-color: var(--sky); background: rgba(56, 189, 248, 0.07); }
-    .drop-title { font-size: 0.98rem; font-weight: 650; margin-bottom: 5px; }
-    .drop-hint { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+    .upload-svg {
+      width: 44px; height: 44px; border-radius: 12px; padding: 10px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--sky);
+    }
     .file-pill {
       margin-top: 12px; display: none; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 14px; border-radius: 12px; background: rgba(56, 189, 248, 0.08);
@@ -195,20 +222,23 @@
         <div>
           <div class="hdr-title">
             <h1>APK Builder</h1>
-            <span class="ver">v1.2.0 · API 2026-03-10</span>
+            <span class="ver">v1.4.0 · API 2026-03-10</span>
           </div>
           <div class="hdr-sub">Git Data API push, Actions dispatch &amp; live build console</div>
         </div>
       </div>
-      <div class="hdr-right">
-        <div id="authChip" class="status-chip"><span class="dot"></span><span id="authText">idle</span></div>
-        <button id="installBtn" class="btn btn-ghost" type="button" hidden>Install PWA</button>
-      </div>
+      <button id="settingsBtn" class="cog-btn" type="button" aria-expanded="false" aria-controls="settingsDrawer" aria-label="Settings, Auth and Cache">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
     </header>
 
-    <section class="card">
-      <div class="card-top">
-        <div class="card-label"><span class="badge-num">01</span> Target Repository &amp; Encrypted Vault</div>
+    <section id="settingsDrawer" class="settings-drawer" aria-label="Settings, Auth and Cache">
+      <div class="settings-top">
+        <div class="card-label"><span class="badge-num">⚙</span> Auth, Repository &amp; Cache</div>
+        <div id="authChip" class="status-chip"><span class="dot"></span><span id="authText">idle</span></div>
       </div>
       <div class="fields">
         <div class="field">
@@ -231,18 +261,21 @@
       <div class="toolbar">
         <button id="saveBtn" class="btn btn-ghost" type="button">Save Vault</button>
         <button id="verifyBtn" class="btn btn-ghost" type="button">Verify Auth</button>
-        <button id="purgeBtn" class="btn btn-danger" type="button">Purge App Cache</button>
+        <button id="purgeBtn" class="btn btn-danger" type="button">cache.purge</button>
         <label class="switch"><input id="dryRun" type="checkbox" /> Dry-Run Demo</label>
       </div>
     </section>
 
     <section class="card">
       <div class="card-top">
-        <div class="card-label"><span class="badge-num">02</span> Source ZIP Archive</div>
+        <div class="card-label"><span class="badge-num">01</span> Source Archive</div>
       </div>
-      <div id="drop" class="drop" role="button" tabindex="0">
-        <div class="drop-title">Drop Android ZIP here or click to select</div>
-        <div class="drop-hint">Strips top wrapper folder · Detects workflow · Auto-patches setup-android@v3 → @v4</div>
+      <div id="drop" class="drop" role="button" tabindex="0" aria-label="Upload ZIP archive">
+        <svg class="upload-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
         <input id="fileInput" type="file" accept=".zip" hidden />
       </div>
       <div id="filePill" class="file-pill">
@@ -253,7 +286,7 @@
 
     <section class="card">
       <div class="card-top">
-        <div class="card-label"><span class="badge-num">03</span> Build Pipeline &amp; Live Console</div>
+        <div class="card-label"><span class="badge-num">02</span> Build Pipeline &amp; Live Console</div>
       </div>
       <div class="stepper">
         <div id="st-blobs" class="step">1. Blobs</div>
@@ -280,14 +313,13 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
     const API_VERSION = "2026-03-10";
-    const VAULT_KEY = "apk_builder_vault_v12";
+    const VAULT_KEY = "apk_builder_vault_v14";
     const $ = (id) => document.getElementById(id);
 
     let files = [];
     let workflowName = null;
     let zipName = "";
     let sessionToken = "";
-    let deferredInstall = null;
 
     function stamp() {
       const d = new Date();
@@ -310,7 +342,7 @@
     function getToken() { return ($("token").value || sessionToken || "").trim(); }
 
     async function vaultKey() {
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(location.origin + "|apk-builder-v12"));
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(location.origin + "|apk-builder-v14"));
       return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
     }
     async function saveToken() {
@@ -517,16 +549,23 @@
       }
     }
 
-    async function purgeCache() {
-      localStorage.removeItem(VAULT_KEY);
-      sessionToken = "";
-      $("token").value = "";
-      $("authText").textContent = "idle";
-      $("authChip").className = "status-chip";
-      if ("caches" in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
-      if ("serviceWorker" in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
-      log("SYS", "Purged vault token, Cache Storage, and Service Workers.");
-    }
+    const cache = {
+      async purge() {
+        localStorage.removeItem(VAULT_KEY);
+        sessionToken = "";
+        $("token").value = "";
+        $("authText").textContent = "idle";
+        $("authChip").className = "status-chip";
+        if ("caches" in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+        if ("serviceWorker" in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
+        log("SYS", "cache.purge complete: vault token, Cache Storage, and Service Workers cleared.");
+      }
+    };
+
+    $("settingsBtn").addEventListener("click", () => {
+      const open = $("settingsDrawer").classList.toggle("open");
+      $("settingsBtn").setAttribute("aria-expanded", String(open));
+    });
 
     $("drop").addEventListener("click", () => $("fileInput").click());
     $("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("fileInput").click(); });
@@ -537,26 +576,13 @@
 
     $("saveBtn").addEventListener("click", () => saveToken().catch((e) => log("ERR", e.message)));
     $("verifyBtn").addEventListener("click", () => verifyAuth().catch((e) => log("ERR", e.message)));
-    $("purgeBtn").addEventListener("click", () => purgeCache().catch((e) => log("ERR", e.message)));
+    $("purgeBtn").addEventListener("click", () => cache.purge().catch((e) => log("ERR", e.message)));
     $("pushBtn").addEventListener("click", () => pushAndBuild());
     $("copyBtn").addEventListener("click", () => navigator.clipboard?.writeText($("term").innerText).then(() => log("SYS", "Log copied.")));
     $("clearBtn").addEventListener("click", () => { $("term").innerHTML = ""; resetSteps(); });
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstall = e;
-      $("installBtn").hidden = false;
-    });
-    $("installBtn").addEventListener("click", async () => {
-      if (!deferredInstall) return;
-      deferredInstall.prompt();
-      await deferredInstall.userChoice;
-      deferredInstall = null;
-      $("installBtn").hidden = true;
-    });
-
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    log("SYS", `APK Builder v1.2.0 initialized (GitHub API ${API_VERSION}).`);
+    log("SYS", `APK Builder v1.4.0 initialized (GitHub API ${API_VERSION}).`);
     loadToken();
   </script>
 </body>
