@@ -3,196 +3,284 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#090c0f" />
+  <meta name="theme-color" content="#070a0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>APK Builder v1.1.0</title>
+  <title>APK Builder v1.2.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root {
-      --bg: #090c0f;
-      --surface: #0e1319;
-      --surface-2: #141b24;
-      --border: #233040;
-      --border-hi: #334861;
-      --text: #e6edf3;
+      --bg: #070a0e;
+      --bg-grad: radial-gradient(1200px 600px at 50% -10%, rgba(56, 189, 248, 0.11), transparent 60%),
+                 radial-gradient(900px 500px at 85% 0%, rgba(192, 132, 252, 0.07), transparent 55%),
+                 #070a0e;
+      --card: rgba(15, 21, 29, 0.92);
+      --card-hi: rgba(21, 30, 42, 0.96);
+      --line: rgba(148, 163, 184, 0.15);
+      --line-hi: rgba(56, 189, 248, 0.38);
+      --text: #eef4fa;
       --muted: #8b9bb0;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --err: #f87171;
-      --ai: #c084fc;
+      --dim: #5c6d82;
+      --sky: #38bdf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #f87171;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    .app { max-width: 960px; margin: 0 auto; padding: 18px 16px 72px; }
-    .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px;
-      background: linear-gradient(180deg, rgba(20, 27, 36, 0.95), rgba(14, 19, 25, 0.95));
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg-grad); color: var(--text); font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { max-width: 980px; margin: 0 auto; padding: 20px 16px 84px; }
+
+    /* Header */
+    .hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 18px; border-radius: 18px;
+      background: linear-gradient(180deg, rgba(22, 31, 44, 0.92), rgba(12, 17, 24, 0.92));
+      border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      margin-bottom: 16px;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 14px; }
+    .hdr-icon {
+      width: 46px; height: 46px; border-radius: 13px; border: 1px solid var(--line-hi);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+    }
+    .hdr-title { display: flex; align-items: center; gap: 10px; }
+    .hdr-title h1 { margin: 0; font-size: 1.25rem; font-weight: 750; letter-spacing: -0.015em; }
+    .ver {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--sky);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .hdr-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
+      background: rgba(7, 10, 14, 0.7); border: 1px solid var(--line);
+      padding: 6px 11px; border-radius: 999px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+    .status-chip.ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+    .status-chip.ok .dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-hi); }
-    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; }
-    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
-    .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .pill {
-      font-family: var(--mono); font-size: 0.72rem; padding: 4px 9px; border-radius: 999px;
-      border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--muted);
+    .card-label {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
     }
-    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
-    .pill.accent { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); background: var(--accent-soft); }
+    .badge-num {
+      width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 0.76rem; font-weight: 700;
+      color: var(--sky); background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
 
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px;
+    /* Form grid */
+    .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .fields { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .field input {
+      width: 100%; background: rgba(6, 9, 13, 0.85); color: var(--text);
+      border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px;
+      font-family: var(--mono); font-size: 0.84rem; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .panel-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
-    }
-    .panel-title {
-      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
-      display: flex; align-items: center; gap: 8px;
-    }
-    .step-num {
-      display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px;
-      background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: 0.72rem;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-    input[type="text"], input[type="password"] {
-      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 10px 12px; font-family: var(--mono); font-size: 0.84rem; outline: none;
-    }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14); }
+    .field input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
 
+    /* Dropzone */
     .drop {
-      border: 1.5px dashed var(--border-hi); border-radius: 12px; padding: 22px 16px;
-      text-align: center; background: var(--surface-2); cursor: pointer; transition: 0.15s ease;
+      position: relative; border: 1.5px dashed rgba(148, 163, 184, 0.28); border-radius: 15px;
+      padding: 26px 18px; text-align: center; cursor: pointer;
+      background: linear-gradient(180deg, rgba(10, 15, 22, 0.7), rgba(7, 10, 14, 0.9));
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
-    .drop:hover, .drop.drag { border-color: var(--accent); background: rgba(56, 189, 248, 0.06); }
-    .drop strong { display: block; font-size: 0.94rem; margin-bottom: 4px; }
-    .drop span { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+    .drop:hover, .drop.drag { border-color: var(--sky); background: rgba(56, 189, 248, 0.07); }
+    .drop-title { font-size: 0.98rem; font-weight: 650; margin-bottom: 5px; }
+    .drop-hint { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+    .file-pill {
+      margin-top: 12px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 12px; background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28); font-family: var(--mono); font-size: 0.8rem;
+    }
+    .file-pill.show { display: flex; }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 12px; }
-    button {
-      border: 0; border-radius: 9px; padding: 10px 14px; font-weight: 650; font-size: 0.86rem;
-      cursor: pointer; background: var(--accent); color: #051018; transition: transform 0.06s ease, opacity 0.15s ease;
+    /* Controls */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .btn {
+      appearance: none; border: 0; border-radius: 11px; padding: 10px 15px;
+      font-family: var(--sans); font-size: 0.86rem; font-weight: 650; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: transform 0.08s, filter 0.15s;
     }
-    button:active { transform: translateY(1px); }
-    button.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: rgba(248, 113, 113, 0.14); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); cursor: pointer; margin-left: auto; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #041018;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+    .btn-ghost { background: var(--card-hi); color: var(--text); border: 1px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--line-hi); }
+    .btn-danger { background: rgba(248, 113, 113, 0.12); color: var(--rose); border: 1px solid rgba(248, 113, 113, 0.32); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
-    .meta-bar {
-      margin-top: 10px; padding: 9px 12px; border-radius: 9px; background: var(--bg);
-      border: 1px solid var(--border); font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
+    .switch {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.84rem; color: var(--muted); cursor: pointer; user-select: none;
     }
+    .switch input { accent-color: var(--sky); width: 16px; height: 16px; }
 
-    .console {
-      margin-top: 12px; background: #05070a; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; font-family: var(--mono); font-size: 0.78rem; min-height: 260px; max-height: 440px;
-      overflow: auto; white-space: pre-wrap; word-break: break-word;
+    /* Pipeline stepper */
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px;
     }
-    .line { margin-bottom: 3px; }
-    .r-SYS { color: #94a3b8; }
-    .r-YOU { color: #38bdf8; }
-    .r-AI  { color: #c084fc; }
-    .r-ERR { color: #f87171; }
-    .r-OK  { color: #34d399; }
+    @media (max-width: 640px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .step {
+      padding: 9px 11px; border-radius: 11px; border: 1px solid var(--line);
+      background: rgba(6, 9, 13, 0.65); font-family: var(--mono); font-size: 0.74rem; color: var(--dim);
+    }
+    .step.active { color: var(--sky); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.08); }
+    .step.done { color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.07); }
+    .step.err { color: var(--rose); border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.08); }
 
-    .artifact {
-      margin-top: 12px; padding: 12px 14px; border-radius: 11px;
-      border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.09);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    /* Console */
+    .term-wrap {
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+      background: #05070a; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    .artifact a { color: var(--ok); font-weight: 650; text-decoration: none; }
-    .artifact a:hover { text-decoration: underline; }
+    .term-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 13px; background: rgba(18, 25, 35, 0.9); border-bottom: 1px solid var(--line);
+      font-family: var(--mono); font-size: 0.73rem; color: var(--muted);
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: rgba(148,163,184,0.28); }
+    .term {
+      padding: 13px 15px; font-family: var(--mono); font-size: 0.79rem; line-height: 1.55;
+      min-height: 290px; max-height: 460px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .ln-SYS { color: #94a3b8; }
+    .ln-YOU { color: #38bdf8; }
+    .ln-AI  { color: #c084fc; }
+    .ln-ERR { color: #f87171; }
+    .ln-OK  { color: #34d399; }
+
+    .artifact-banner {
+      margin-top: 12px; padding: 13px 16px; border-radius: 13px;
+      border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.1);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .artifact-banner a { color: var(--emerald); font-weight: 700; text-decoration: none; }
+    .artifact-banner a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <img src="./icons/icon-192.png" alt="APK Builder icon" />
+  <div class="shell">
+    <header class="hdr">
+      <div class="hdr-left">
+        <img class="hdr-icon" src="./icons/icon-192.png" alt="APK Builder" />
         <div>
-          <h1>APK Builder</h1>
-          <p>Git Data API + Actions dispatcher for Android ZIPs</p>
+          <div class="hdr-title">
+            <h1>APK Builder</h1>
+            <span class="ver">v1.2.0 · API 2026-03-10</span>
+          </div>
+          <div class="hdr-sub">Git Data API push, Actions dispatch &amp; live build console</div>
         </div>
       </div>
-      <div class="pills">
-        <span class="pill accent">v1.1.0</span>
-        <span class="pill" id="authPill">auth: idle</span>
-        <button id="installBtn" class="ghost" type="button" hidden>Install App</button>
+      <div class="hdr-right">
+        <div id="authChip" class="status-chip"><span class="dot"></span><span id="authText">idle</span></div>
+        <button id="installBtn" class="btn btn-ghost" type="button" hidden>Install PWA</button>
       </div>
     </header>
 
-    <section class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="step-num">1</span> Repository &amp; Vault</div>
+    <section class="card">
+      <div class="card-top">
+        <div class="card-label"><span class="badge-num">01</span> Target Repository &amp; Encrypted Vault</div>
       </div>
-      <div class="grid">
-        <div>
-          <label for="owner">GitHub Owner</label>
-          <input id="owner" type="text" value="Kolzjin" />
+      <div class="fields">
+        <div class="field">
+          <label for="owner">Owner</label>
+          <input id="owner" type="text" value="Kolzjin" autocomplete="off" />
         </div>
-        <div>
+        <div class="field">
           <label for="repo">Repository</label>
-          <input id="repo" type="text" value="ssh-deck-android" />
+          <input id="repo" type="text" value="ssh-deck-android" autocomplete="off" />
         </div>
-        <div>
+        <div class="field">
           <label for="branch">Branch</label>
-          <input id="branch" type="text" value="main" />
+          <input id="branch" type="text" value="main" autocomplete="off" />
         </div>
-        <div>
-          <label for="token">Personal Access Token</label>
-          <input id="token" type="password" placeholder="github_pat_... or ghp_..." />
+        <div class="field">
+          <label for="token">GitHub PAT</label>
+          <input id="token" type="password" placeholder="github_pat_... / ghp_..." autocomplete="off" />
         </div>
       </div>
-      <div class="actions">
-        <button id="saveBtn" class="ghost" type="button">Save Encrypted Token</button>
-        <button id="verifyBtn" class="ghost" type="button">Verify Auth</button>
-        <button id="purgeBtn" class="danger" type="button">Purge App Cache</button>
-        <label class="check"><input id="dryRun" type="checkbox" /> Dry-Run Demo</label>
+      <div class="toolbar">
+        <button id="saveBtn" class="btn btn-ghost" type="button">Save Vault</button>
+        <button id="verifyBtn" class="btn btn-ghost" type="button">Verify Auth</button>
+        <button id="purgeBtn" class="btn btn-danger" type="button">Purge App Cache</button>
+        <label class="switch"><input id="dryRun" type="checkbox" /> Dry-Run Demo</label>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="step-num">2</span> Source Archive</div>
+    <section class="card">
+      <div class="card-top">
+        <div class="card-label"><span class="badge-num">02</span> Source ZIP Archive</div>
       </div>
-      <div id="drop" class="drop">
-        <strong>Drop Android source ZIP here or tap to browse</strong>
-        <span>Auto-strips root wrapper · Detects workflow · Patches setup-android@v3 → @v4</span>
+      <div id="drop" class="drop" role="button" tabindex="0">
+        <div class="drop-title">Drop Android ZIP here or click to select</div>
+        <div class="drop-hint">Strips top wrapper folder · Detects workflow · Auto-patches setup-android@v3 → @v4</div>
         <input id="fileInput" type="file" accept=".zip" hidden />
       </div>
-      <div id="meta" class="meta-bar">No ZIP loaded.</div>
+      <div id="filePill" class="file-pill">
+        <span id="fileSummary">None</span>
+        <span id="wfBadge" class="ver">no workflow</span>
+      </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><span class="step-num">3</span> Build Pipeline &amp; Console</div>
+    <section class="card">
+      <div class="card-top">
+        <div class="card-label"><span class="badge-num">03</span> Build Pipeline &amp; Live Console</div>
       </div>
-      <div class="actions" style="margin-top:0;">
-        <button id="pushBtn" type="button">Push &amp; Build APK</button>
-        <button id="copyBtn" class="ghost" type="button">Copy Log</button>
-        <button id="clearBtn" class="ghost" type="button">Clear</button>
+      <div class="stepper">
+        <div id="st-blobs" class="step">1. Blobs</div>
+        <div id="st-commit" class="step">2. Tree &amp; Commit</div>
+        <div id="st-dispatch" class="step">3. Dispatch</div>
+        <div id="st-build" class="step">4. APK Artifact</div>
+      </div>
+      <div class="toolbar" style="margin-top:0; margin-bottom:12px;">
+        <button id="pushBtn" class="btn btn-primary" type="button">Push &amp; Build APK</button>
+        <button id="copyBtn" class="btn btn-ghost" type="button">Copy Log</button>
+        <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
       </div>
       <div id="artifactSlot"></div>
-      <div id="console" class="console" aria-live="polite"></div>
+      <div class="term-wrap">
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span>console · role-colored stream</span>
+        </div>
+        <div id="term" class="term" aria-live="polite"></div>
+      </div>
     </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
     const API_VERSION = "2026-03-10";
-    const VAULT_KEY = "apk_builder_vault_v11";
+    const VAULT_KEY = "apk_builder_vault_v12";
     const $ = (id) => document.getElementById(id);
 
     let files = [];
@@ -206,28 +294,33 @@
       return `[${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")} min ${String(d.getSeconds()).padStart(2, "0")} s]`;
     }
     function log(role, text) {
-      const div = document.createElement("div");
-      div.className = `line r-${role}`;
-      div.textContent = `${stamp()} [${role}] ${text}`;
-      $("console").appendChild(div);
-      $("console").scrollTop = $("console").scrollHeight;
+      const row = document.createElement("div");
+      row.className = `ln-${role}`;
+      row.textContent = `${stamp()} [${role}] ${text}`;
+      $("term").appendChild(row);
+      $("term").scrollTop = $("term").scrollHeight;
     }
-    function getToken() {
-      return ($("token").value || sessionToken || "").trim();
+    function setStep(id, state) {
+      const el = $(id);
+      el.className = "step" + (state ? " " + state : "");
     }
+    function resetSteps() {
+      ["st-blobs", "st-commit", "st-dispatch", "st-build"].forEach((id) => setStep(id, ""));
+    }
+    function getToken() { return ($("token").value || sessionToken || "").trim(); }
 
     async function vaultKey() {
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(location.origin + "|apk-builder-v11"));
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(location.origin + "|apk-builder-v12"));
       return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
     }
     async function saveToken() {
       const tok = $("token").value.trim();
-      if (!tok) return log("ERR", "Enter a token first.");
+      if (!tok) return log("ERR", "Enter a GitHub token first.");
       sessionToken = tok;
       const key = await vaultKey();
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const buf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(tok));
-      localStorage.setItem(VAULT_KEY, JSON.stringify({ iv: [...iv], data: [...new Uint8Array(buf)] }));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(tok));
+      localStorage.setItem(VAULT_KEY, JSON.stringify({ iv: [...iv], data: [...new Uint8Array(ct)] }));
       log("SYS", "Token encrypted in vault (AES-GCM).");
     }
     async function loadToken() {
@@ -236,13 +329,11 @@
       try {
         const parsed = JSON.parse(raw);
         const key = await vaultKey();
-        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(parsed.iv) }, key, new Uint8Array(parsed.data));
-        sessionToken = new TextDecoder().decode(plain);
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(parsed.iv) }, key, new Uint8Array(parsed.data));
+        sessionToken = new TextDecoder().decode(pt);
         $("token").value = sessionToken;
         log("SYS", "Restored encrypted token from vault.");
-      } catch {
-        localStorage.removeItem(VAULT_KEY);
-      }
+      } catch { localStorage.removeItem(VAULT_KEY); }
     }
 
     async function gh(path, opts = {}) {
@@ -257,8 +348,8 @@
         body: opts.body ? JSON.stringify(opts.body) : undefined
       });
       if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        throw new Error(`${res.statusText || "GitHub error"} (HTTP ${res.status}) ${body.slice(0, 180)}`);
+        const txt = await res.text().catch(() => "");
+        throw new Error(`${res.statusText || "GitHub error"} (HTTP ${res.status}) ${txt.slice(0, 180)}`);
       }
       return res.status === 204 ? null : res.json();
     }
@@ -272,16 +363,16 @@
 
     async function loadZip(file) {
       if (!file) return;
-      if (typeof JSZip === "undefined") return log("ERR", "JSZip unavailable (online CDN required on first load).");
+      if (typeof JSZip === "undefined") return log("ERR", "JSZip unavailable.");
       zipName = file.name;
       const zip = await JSZip.loadAsync(await file.arrayBuffer());
-      const rawEntries = [];
-      zip.forEach((p, entry) => { if (!entry.dir) rawEntries.push({ p, entry }); });
-      const prefix = stripPrefix(rawEntries.map((x) => x.p));
+      const entries = [];
+      zip.forEach((p, entry) => { if (!entry.dir) entries.push({ p, entry }); });
+      const prefix = stripPrefix(entries.map((x) => x.p));
       files = [];
       workflowName = null;
 
-      for (const { p, entry } of rawEntries) {
+      for (const { p, entry } of entries) {
         const clean = prefix && p.startsWith(prefix) ? p.slice(prefix.length) : p;
         let bytes = await entry.async("uint8array");
         if (clean.endsWith(".yml") || clean.endsWith(".yaml")) {
@@ -296,20 +387,22 @@
         files.push({ path: clean, bytes });
       }
       const kb = (file.size / 1024).toFixed(1);
-      $("meta").textContent = `${file.name} (${kb} KB) · ${files.length} files · workflow: ${workflowName || "none"}`;
+      $("filePill").classList.add("show");
+      $("fileSummary").textContent = `${file.name} (${kb} KB) · ${files.length} files`;
+      $("wfBadge").textContent = workflowName ? `.github/workflows/${workflowName}` : "no workflow";
       log("YOU", `Selected archive: ${file.name} (${kb} KB)`);
       log("AI", `Unpacked ${files.length} files. Detected workflow: ${workflowName ? ".github/workflows/" + workflowName : "none"}`);
     }
 
     async function verifyAuth() {
       if ($("dryRun").checked) {
-        $("authPill").textContent = "auth: @Kolzjin (dry)";
-        $("authPill").className = "pill ok";
+        $("authText").textContent = "@Kolzjin (dry)";
+        $("authChip").className = "status-chip ok";
         return log("SYS", "Dry-Run Demo: authenticated as @Kolzjin");
       }
       const me = await gh("/user");
-      $("authPill").textContent = `auth: @${me.login}`;
-      $("authPill").className = "pill ok";
+      $("authText").textContent = `@${me.login}`;
+      $("authChip").className = "status-chip ok";
       log("SYS", `Authenticated with GitHub as @${me.login}`);
     }
 
@@ -326,14 +419,19 @@
     }
 
     async function pushAndBuild() {
+      resetSteps();
+      $("artifactSlot").innerHTML = "";
       const owner = $("owner").value.trim();
       const repo = $("repo").value.trim();
       const branch = $("branch").value.trim() || "main";
-      $("artifactSlot").innerHTML = "";
-      if (!files.length) return log("ERR", "Load a source ZIP first.");
+      if (!files.length) return log("ERR", "Select a source ZIP first.");
       log("YOU", `Starting Push & Build for ${owner}/${repo}@${branch} (${files.length} files)...`);
 
       if ($("dryRun").checked) {
+        setStep("st-blobs", "done");
+        setStep("st-commit", "done");
+        setStep("st-dispatch", "done");
+        setStep("st-build", "done");
         log("SYS", `Repository ${owner}/${repo} exists.`);
         log("SYS", `Uploaded ${files.length} Git blob(s).`);
         log("AI", `Pushed commit 97c79c8 to ${owner}/${repo}@${branch}.`);
@@ -341,85 +439,97 @@
       }
       if (!getToken()) return log("ERR", "Missing GitHub PAT.");
 
-      await verifyAuth();
-      await ensureRepo(owner, repo);
-
-      let parentSha = null, baseTreeSha = null;
       try {
-        const ref = await gh(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
-        parentSha = ref.object.sha;
-        const c = await gh(`/repos/${owner}/${repo}/git/commits/${parentSha}`);
-        baseTreeSha = c.tree.sha;
-      } catch {
-        log("SYS", `Branch ${branch} missing; creating initial commit.`);
-      }
+        await verifyAuth();
+        await ensureRepo(owner, repo);
 
-      const treeEntries = [];
-      for (const f of files) {
-        let bin = "";
-        for (let i = 0; i < f.bytes.length; i += 0x8000) {
-          bin += String.fromCharCode.apply(null, f.bytes.subarray(i, i + 0x8000));
-        }
-        const blob = await gh(`/repos/${owner}/${repo}/git/blobs`, {
-          method: "POST", body: { content: btoa(bin), encoding: "base64" }
-        });
-        treeEntries.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
-      }
-      log("SYS", `Uploaded ${treeEntries.length} Git blob(s).`);
+        setStep("st-blobs", "active");
+        let parentSha = null, baseTreeSha = null;
+        try {
+          const ref = await gh(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+          parentSha = ref.object.sha;
+          const c = await gh(`/repos/${owner}/${repo}/git/commits/${parentSha}`);
+          baseTreeSha = c.tree.sha;
+        } catch { log("SYS", `Branch ${branch} missing; creating initial commit.`); }
 
-      const tree = await gh(`/repos/${owner}/${repo}/git/trees`, {
-        method: "POST", body: { ...(baseTreeSha ? { base_tree: baseTreeSha } : {}), tree: treeEntries }
-      });
-      const commit = await gh(`/repos/${owner}/${repo}/git/commits`, {
-        method: "POST",
-        body: { message: `chore: push ${zipName || "source"} via APK Builder`, tree: tree.sha, ...(parentSha ? { parents: [parentSha] } : {}) }
-      });
-      if (parentSha) {
-        await gh(`/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, { method: "PATCH", body: { sha: commit.sha, force: true } });
-      } else {
-        await gh(`/repos/${owner}/${repo}/git/refs`, { method: "POST", body: { ref: `refs/heads/${branch}`, sha: commit.sha } });
-      }
-      log("AI", `Pushed commit ${commit.sha.slice(0, 7)} to ${owner}/${repo}@${branch}.`);
-
-      const wf = workflowName || "build-apk.yml";
-      const dispatch = await gh(`/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
-        method: "POST", body: { ref: branch, return_run_details: true }
-      });
-      let runId = dispatch && dispatch.workflow_run_id;
-      log("AI", `Workflow ${wf} dispatched${runId ? ` (run_id=${runId})` : ""}. Polling status...`);
-
-      for (let i = 0; i < 90; i++) {
-        await new Promise((r) => setTimeout(r, 4000));
-        const runs = await gh(`/repos/${owner}/${repo}/actions/runs?per_page=5`);
-        const run = (runs.workflow_runs || []).find((r) => runId ? r.id === runId : r.head_sha === commit.sha) || (runs.workflow_runs || [])[0];
-        if (!run) continue;
-        runId = run.id;
-        log("SYS", `Run #${run.run_number}: ${run.status}${run.conclusion ? ` (${run.conclusion})` : ""}`);
-        if (run.status === "completed") {
-          if (run.conclusion === "success") {
-            $("artifactSlot").innerHTML = `<div class="artifact"><span>Build succeeded · Run #${run.run_number}</span><a href="${run.html_url}" target="_blank" rel="noopener">Open Run &amp; Artifacts ↗</a></div>`;
-            log("OK", "APK artifact ready on GitHub Run page.");
-          } else {
-            log("ERR", `Build failed (${run.conclusion}). Inspect ${run.html_url}`);
+        const treeItems = [];
+        for (const f of files) {
+          let bin = "";
+          for (let i = 0; i < f.bytes.length; i += 0x8000) {
+            bin += String.fromCharCode.apply(null, f.bytes.subarray(i, i + 0x8000));
           }
-          return;
+          const blob = await gh(`/repos/${owner}/${repo}/git/blobs`, {
+            method: "POST", body: { content: btoa(bin), encoding: "base64" }
+          });
+          treeItems.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
         }
+        setStep("st-blobs", "done");
+        log("SYS", `Uploaded ${treeItems.length} Git blob(s).`);
+
+        setStep("st-commit", "active");
+        const tree = await gh(`/repos/${owner}/${repo}/git/trees`, {
+          method: "POST", body: { ...(baseTreeSha ? { base_tree: baseTreeSha } : {}), tree: treeItems }
+        });
+        const commit = await gh(`/repos/${owner}/${repo}/git/commits`, {
+          method: "POST",
+          body: { message: `chore: push ${zipName || "source"} via APK Builder`, tree: tree.sha, ...(parentSha ? { parents: [parentSha] } : {}) }
+        });
+        if (parentSha) {
+          await gh(`/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, { method: "PATCH", body: { sha: commit.sha, force: true } });
+        } else {
+          await gh(`/repos/${owner}/${repo}/git/refs`, { method: "POST", body: { ref: `refs/heads/${branch}`, sha: commit.sha } });
+        }
+        setStep("st-commit", "done");
+        log("AI", `Pushed commit ${commit.sha.slice(0, 7)} to ${owner}/${repo}@${branch}.`);
+
+        setStep("st-dispatch", "active");
+        const wf = workflowName || "build-apk.yml";
+        const dispatch = await gh(`/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
+          method: "POST", body: { ref: branch, return_run_details: true }
+        });
+        let runId = dispatch && dispatch.workflow_run_id;
+        setStep("st-dispatch", "done");
+        log("AI", `Workflow ${wf} dispatched${runId ? ` (run_id=${runId})` : ""}. Polling status...`);
+
+        setStep("st-build", "active");
+        for (let i = 0; i < 90; i++) {
+          await new Promise((r) => setTimeout(r, 4000));
+          const runs = await gh(`/repos/${owner}/${repo}/actions/runs?per_page=5`);
+          const run = (runs.workflow_runs || []).find((r) => runId ? r.id === runId : r.head_sha === commit.sha) || (runs.workflow_runs || [])[0];
+          if (!run) continue;
+          runId = run.id;
+          log("SYS", `Run #${run.run_number}: ${run.status}${run.conclusion ? ` (${run.conclusion})` : ""}`);
+          if (run.status === "completed") {
+            if (run.conclusion === "success") {
+              setStep("st-build", "done");
+              $("artifactSlot").innerHTML = `<div class="artifact-banner"><span>Build succeeded · Run #${run.run_number}</span><a href="${run.html_url}" target="_blank" rel="noopener">Open Run &amp; Artifacts ↗</a></div>`;
+              log("OK", "APK artifact ready on GitHub Run page.");
+            } else {
+              setStep("st-build", "err");
+              log("ERR", `Build finished with conclusion: ${run.conclusion}. Inspect ${run.html_url}`);
+            }
+            return;
+          }
+        }
+        log("SYS", "Polling timed out; check GitHub Actions.");
+      } catch (e) {
+        log("ERR", e.message);
       }
-      log("SYS", "Polling timed out; check GitHub Actions directly.");
     }
 
     async function purgeCache() {
       localStorage.removeItem(VAULT_KEY);
       sessionToken = "";
       $("token").value = "";
-      $("authPill").textContent = "auth: idle";
-      $("authPill").className = "pill";
+      $("authText").textContent = "idle";
+      $("authChip").className = "status-chip";
       if ("caches" in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
       if ("serviceWorker" in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
       log("SYS", "Purged vault token, Cache Storage, and Service Workers.");
     }
 
     $("drop").addEventListener("click", () => $("fileInput").click());
+    $("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("fileInput").click(); });
     $("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("drag"); });
     $("drop").addEventListener("dragleave", () => $("drop").classList.remove("drag"));
     $("drop").addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("drag"); loadZip(e.dataTransfer.files[0]); });
@@ -428,9 +538,9 @@
     $("saveBtn").addEventListener("click", () => saveToken().catch((e) => log("ERR", e.message)));
     $("verifyBtn").addEventListener("click", () => verifyAuth().catch((e) => log("ERR", e.message)));
     $("purgeBtn").addEventListener("click", () => purgeCache().catch((e) => log("ERR", e.message)));
-    $("pushBtn").addEventListener("click", () => pushAndBuild().catch((e) => log("ERR", e.message)));
-    $("copyBtn").addEventListener("click", () => navigator.clipboard?.writeText($("console").innerText).then(() => log("SYS", "Log copied.")));
-    $("clearBtn").addEventListener("click", () => { $("console").innerHTML = ""; });
+    $("pushBtn").addEventListener("click", () => pushAndBuild());
+    $("copyBtn").addEventListener("click", () => navigator.clipboard?.writeText($("term").innerText).then(() => log("SYS", "Log copied.")));
+    $("clearBtn").addEventListener("click", () => { $("term").innerHTML = ""; resetSteps(); });
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -446,7 +556,7 @@
     });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    log("SYS", `APK Builder v1.1.0 initialized (GitHub API ${API_VERSION}).`);
+    log("SYS", `APK Builder v1.2.0 initialized (GitHub API ${API_VERSION}).`);
     loadToken();
   </script>
 </body>
